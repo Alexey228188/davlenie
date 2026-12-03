@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111417">
+<title>Дневник давления</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#111417;
+  --surface:#181c21;
+  --surface-2:#1f242b;
+  --border:#2a313a;
+  --border-soft:#222830;
+  --text:#dee3e9;
+  --text-dim:#a5aeba;
+  --muted:#7d8694;
+  --accent:#7f9dc4;
+  --accent-soft:rgba(127,157,196,.13);
+  --high:#c08a63;
+  --high-soft:rgba(192,138,99,.13);
+  --low:#6f93bf;
+  --low-soft:rgba(111,147,191,.13);
+  --ok:#89a894;
+  --ok-soft:rgba(137,168,148,.12);
+  --danger:#c0796f;
+  --danger-soft:rgba(192,121,111,.13);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit}
+b{font-weight:600;color:var(--text)}
+
+/* ---------- шапка ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(17,20,23,.94);
+  border-bottom:1px solid var(--border-soft);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.topbar-in{
+  max-width:720px;margin:0 auto;padding:11px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14.5px;letter-spacing:.2px;min-width:0;flex:none}
+.brand svg{color:var(--accent);flex:none}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;align-items:center;gap:10px;flex:none}
+.headerbtn{
+  display:inline-flex;align-items:center;gap:7px;
+  height:38px;padding:0 14px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text-dim);font-size:13px;cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.headerbtn:hover{background:var(--surface-2);color:var(--text)}
+.iconbtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;flex:none;
+  border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text-dim);
+  cursor:pointer;transition:background .15s,color .15s;
+}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.iconbtn.sm{width:34px;height:34px;border-radius:9px;border-color:transparent;background:transparent;color:var(--muted)}
+.iconbtn.sm:hover{background:var(--surface-2);color:var(--text)}
+
+.wrap{max-width:720px;margin:0 auto;padding:4px 18px 56px}
+
+/* ---------- навигация по датам ---------- */
+.datebar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:18px 0 14px}
+.navbtn{
+  display:inline-flex;align-items:center;gap:5px;height:44px;padding:0 13px;
+  border-radius:12px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text-dim);
+  font-size:13px;cursor:pointer;transition:background .15s,color .15s;
+}
+.navbtn:hover{background:var(--surface-2);color:var(--text)}
+.navbtn:active{transform:translateY(1px)}
+.navbtn:disabled{opacity:.35;cursor:default;pointer-events:none}
+.datecenter{min-width:0;text-align:center}
+.dow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dmy{font-size:17px;font-weight:600;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todaybtn{
+  display:inline-flex;align-items:center;gap:5px;margin-top:5px;
+  padding:4px 10px;border-radius:999px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text-dim);font-size:11.5px;cursor:pointer;transition:.15s;
+}
+.todaybtn:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
+.todaybtn:disabled{opacity:.38;cursor:default}
+
+/* ---------- режим оценки ---------- */
+.mode{
+  display:flex;gap:11px;align-items:flex-start;
+  padding:13px 15px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border-soft);
+  margin-bottom:14px;
+}
+.mode svg{flex:none;color:var(--accent);margin-top:2px}
+.mode-title{font-size:13.5px;font-weight:600}
+.mode-sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* ---------- карточки/форма ---------- */
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:15px}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.field{min-width:0}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;letter-spacing:.03em}
+.field input{
+  width:100%;height:48px;border-radius:11px;
+  border:1px solid var(--border);background:#14181c;
+  color:var(--text);font-family:inherit;font-size:16px;font-weight:500;
+  padding:0 10px;text-align:center;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input::placeholder{color:#4e5764;font-weight:400}
+.field input:focus{outline:none;border-color:#3f5a7a;box-shadow:0 0 0 3px rgba(127,157,196,.1)}
+.field input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.field input[type=date],.field input[type=time]{font-size:14px;text-align:left;padding:0 12px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:42px;padding:0 16px;border-radius:11px;
+  border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text);font-size:14px;cursor:pointer;transition:.15s;
+}
+.btn:hover{background:#252b33}
+.btn.primary{background:#33475e;border-color:#3e5671;color:#dde7f2}
+.btn.primary:hover{background:#3a5169}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--border)}
+.btn.danger:hover{background:var(--danger-soft)}
+.btn.danger-solid{background:#5a3330;border-color:#6b3d39;color:#e8c4be}
+.btn.danger-solid:hover{background:#663a36}
+.addbtn{width:100%;margin-top:12px}
+
+/* ---------- список замеров ---------- */
+.sechead{display:flex;align-items:baseline;gap:8px;margin:22px 2px 10px}
+.sechead h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.count{font-size:12px;color:var(--muted)}
+.sechint{font-size:11.5px;color:#5f6874;margin:0 2px 10px}
+.rec{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 12px 12px 14px;
+  background:var(--surface);border:1px solid var(--border-soft);
+  border-radius:12px;margin-bottom:8px;
+}
+.rec--high{box-shadow:inset 3px 0 0 var(--high)}
+.rec--low{box-shadow:inset 3px 0 0 var(--low)}
+.rec--normal{box-shadow:inset 3px 0 0 var(--ok)}
+.rec-time{flex:none;width:108px}
+.rt-main{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.rt-int{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.rec-main{flex:1;min-width:0}
+.rec-vals{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bp{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.bp .sep{color:var(--muted);font-weight:400;margin:0 1px}
+.pulse{font-size:12px;color:var(--text-dim)}
+.badge{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;font-size:11px;letter-spacing:.02em}
+.badge.normal{background:var(--ok-soft);color:var(--ok)}
+.badge.high{background:var(--high-soft);color:var(--high)}
+.badge.low{background:var(--low-soft);color:var(--low)}
+.rec-actions{display:flex;gap:2px;flex:none}
+
+.showmore{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;margin:2px 0 8px;padding:10px 12px;
+  border:1px solid var(--border);border-radius:11px;
+  background:transparent;color:var(--text-dim);
+  font-size:12.5px;cursor:pointer;transition:background .15s,color .15s;
+}
+.showmore:hover{background:var(--surface);color:var(--text)}
+
+.empty{text-align:center;padding:36px 18px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13.5px}
+.empty svg{margin:0 auto 10px;color:#3d4653}
+.empty-sub{font-size:12px;color:#5b6472;margin-top:4px}
+
+/* ---------- модальные окна ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:60;padding:16px;
+  background:rgba(8,10,13,.68);
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+}
+.modal{
+  width:100%;max-width:430px;padding:18px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);
+}
+.modal.small{max-width:380px}
+.modal h3{font-size:16px;font-weight:600}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal .formgrid{margin-bottom:10px}
+.formgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.spacer{flex:1}
+.confirm-text{font-size:13.5px;color:var(--text-dim);margin-top:10px;line-height:1.45}
+
+/* ---------- отчёт для врача ---------- */
+.modal.doctor{
+  max-width:640px;max-height:calc(100vh - 32px);
+  padding:20px 22px;
+  display:flex;flex-direction:column;
+}
+.modal.doctor .modal-head{flex:none}
+.doctor-body{
+  overflow-y:auto;min-height:0;
+  padding:2px 2px 2px 0;
+}
+.modal.doctor .modal-actions{
+  flex:none;padding-top:12px;margin-top:12px;
+  border-top:1px solid var(--border-soft);
+}
+.doc-section{margin-bottom:16px}
+.doc-section:last-child{margin-bottom:0}
+.doc-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.doc-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--border-soft);font-size:13px;flex-wrap:wrap}
+.doc-line:last-child{border-bottom:none}
+.doc-line span{color:var(--muted)}
+.doc-line b{font-weight:600;text-align:right;word-break:break-word}
+.doc-table{border:1px solid var(--border-soft);border-radius:10px;overflow:hidden}
+.doc-row{display:grid;grid-template-columns:1.1fr .6fr .8fr .7fr;gap:8px;padding:8px 10px;font-size:12.5px;border-bottom:1px solid var(--border-soft)}
+.doc-row:last-child{border-bottom:none}
+.doc-row.head{background:var(--surface-2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.doc-row .num{font-variant-numeric:tabular-nums}
+.doc-sub{font-size:12px;color:var(--muted);margin:8px 0 6px}
+.doc-day{margin-bottom:12px}
+.doc-date{font-size:13px;font-weight:600;margin-bottom:6px}
+.doc-rec{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border-soft);font-size:12.5px;flex-wrap:wrap}
+.doc-rec:last-child{border-bottom:none}
+.doc-rec .t{flex:none;width:130px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.doc-rec .v{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.doc-rec .p{color:var(--muted)}
+.doc-rec .s{margin-left:auto;color:var(--muted);font-size:11.5px}
+
+/* ---------- тост ---------- */
+.toast{
+  position:fixed;left:50%;bottom:22px;z-index:90;
+  transform:translate(-50%,12px);
+  background:#252b33;border:1px solid var(--border);color:var(--text);
+  padding:10px 16px;border-radius:11px;font-size:13px;
+  opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;
+  max-width:calc(100vw - 32px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- адаптив ---------- */
+@media (max-width:520px){
+  .modal.doctor{padding:16px 16px}
+  .doc-row{grid-template-columns:1.05fr .55fr .8fr .6fr;font-size:11.5px;padding:7px 8px;gap:6px}
+  .doc-row.head{font-size:10px;letter-spacing:.03em}
+  .doc-rec{flex-wrap:wrap}
+  .doc-rec .t{width:100%}
+  .doc-rec .s{margin-left:0}
+}
+
+@media (max-width:480px){
+  .topbar-in{padding:10px 14px;gap:10px}
+  .topbar-actions{gap:8px}
+  .headerbtn{padding:0 12px;font-size:12.5px}
+  .wrap{padding:4px 14px 48px}
+  .datebar{margin:14px 0 12px;gap:6px}
+  .modal-backdrop{padding:12px}
+  .modal{padding:16px}
+  .modal.doctor{padding:16px 14px}
+}
+
+@media (max-width:440px){
+  .navlbl{display:none}
+  .navbtn{padding:0;width:44px;justify-content:center}
+}
+
+@media (max-width:400px){
+  .brand span{display:none}
+  .headerbtn{padding:0 11px}
+  .formgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .formgrid > .field:nth-child(3){grid-column:1 / -1}
+  .modal-backdrop{padding:10px}
+  .modal{padding:14px}
+  .modal.doctor{padding:14px 12px}
+  .modal .modal-actions{flex-direction:column;align-items:stretch;gap:8px}
+  .modal .modal-actions .spacer{display:none}
+  .modal .modal-actions .btn{width:100%;height:44px;justify-content:center}
+  .doc-row{grid-template-columns:1.1fr .55fr .85fr .55fr;gap:4px;font-size:11px;padding:6px 6px}
+  .doc-row.head{font-size:9.5px;letter-spacing:.02em}
+  .doc-line{flex-direction:column;gap:2px;font-size:12.5px;align-items:flex-start}
+  .doc-line b{text-align:left}
+}
+
+@media (max-width:340px){
+  .formgrid{gap:8px}
+  .field input{font-size:15px;height:46px}
+  .doc-row{grid-template-columns:1.15fr .55fr .85fr .55fr;font-size:10.5px;padding:5px 5px;gap:3px}
+  .doc-row.head{font-size:9px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.4l2-5.6 4.2 11.2 2.4-5.6H21"/></svg>
+      <span>Дневник давления</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="headerbtn" id="doctorBtn" type="button" title="Сводка для врача">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
+        <span>Для врача</span>
+      </button>
+      <a class="iconbtn" href="stats.html" title="Статистика" aria-label="Перейти к статистике">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17V9"/><path d="M13 17V5"/><path d="M18 17v-4"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="datebar">
+    <button class="navbtn" id="prevDay" type="button" aria-label="Предыдущий день">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      <span class="navlbl">Вчера</span>
+    </button>
+    <div class="datecenter">
+      <div class="dow" id="dow">—</div>
+      <div class="dmy" id="dmy">—</div>
+      <button class="todaybtn" id="todayBtn" type="button">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/></svg>
+        <span>Сегодня</span>
+      </button>
+    </div>
+    <button class="navbtn" id="nextDay" type="button" aria-label="Следующий день">
+      <span class="navlbl">Завтра</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </section>
+
+  <section class="mode" id="mode"></section>
+
+  <section class="card formcard">
+    <form id="bpForm" autocomplete="off" novalidate>
+      <div class="formgrid">
+        <div class="field">
+          <label for="sys">Верхнее</label>
+          <input id="sys" type="number" inputmode="numeric" min="40" max="300" step="1" placeholder="120">
+        </div>
+        <div class="field">
+          <label for="dia">Нижнее</label>
+          <input id="dia" type="number" inputmode="numeric" min="20" max="200" step="1" placeholder="80">
+        </div>
+        <div class="field">
+          <label for="pulse">Пульс</label>
+          <input id="pulse" type="number" inputmode="numeric" min="20" max="250" step="1" placeholder="—">
+        </div>
+      </div>
+      <button class="btn primary addbtn" type="submit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Добавить замер</span>
+      </button>
+    </form>
+  </section>
+
+  <div class="sechead">
+    <h2>Замеры за день</h2>
+    <span class="count" id="dayCount"></span>
+  </div>
+  <div class="sechint" id="dayHint" hidden>Время замера точное, рядом — ориентировочный часовой интервал</div>
+  <div id="records"></div>
+
+</main>
+
+<!-- редактирование -->
+<div class="modal-backdrop" id="editModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-head">
+      <h3 id="editTitle">Редактировать замер</h3>
+      <button type="button" class="iconbtn sm" id="editClose" aria-label="Закрыть">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="editForm" autocomplete="off" novalidate>
+      <div class="formgrid">
+        <div class="field">
+          <label for="eSys">Верхнее</label>
+          <input id="eSys" type="number" inputmode="numeric" min="40" max="300" step="1">
+        </div>
+        <div class="field">
+          <label for="eDia">Нижнее</label>
+          <input id="eDia" type="number" inputmode="numeric" min="20" max="200" step="1">
+        </div>
+        <div class="field">
+          <label for="ePulse">Пульс</label>
+          <input id="ePulse" type="number" inputmode="numeric" min="20" max="250" step="1" placeholder="—">
+        </div>
+      </div>
+      <div class="formgrid2">
+        <div class="field">
+          <label for="eDate">Дата</label>
+          <input id="eDate" type="date">
+        </div>
+        <div class="field">
+          <label for="eTime">Время</label>
+          <input id="eTime" type="time">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn danger" id="editDelete">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+          <span>Удалить</span>
+        </button>
+        <div class="spacer"></div>
+        <button type="button" class="btn" id="editCancel">Отмена</button>
+        <button type="submit" class="btn primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- подтверждение удаления -->
+<div class="modal-backdrop" id="confirmModal" hidden>
+  <div class="modal small" role="dialog" aria-modal="true">
+    <h3>Удалить замер?</h3>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="modal-actions">
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="confirmNo">Отмена</button>
+      <button type="button" class="btn danger-solid" id="confirmYes">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- отчёт для врача -->
+<div class="modal-backdrop" id="doctorModal" hidden>
+  <div class="modal doctor" role="dialog" aria-modal="true" aria-labelledby="doctorTitle">
+    <div class="modal-head">
+      <h3 id="doctorTitle">Для врача</h3>
+      <button type="button" class="iconbtn sm" id="doctorClose" aria-label="Закрыть">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="doctor-body" id="doctorBody"></div>
+    <div class="modal-actions">
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="doctorCloseBtn">Закрыть</button>
+      <button type="button" class="btn primary" id="doctorCopy">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <span>Скопировать отчет</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== константы и утилиты ==================== */
+var STORAGE_KEY = 'bp_records_v1';
+var NORM_MIN_COUNT = 12;
+
+var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var WEEKDAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+
+var ICON_SHIELD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.6-3.2 7.6-7.5 9.4-4.3-1.8-7.5-4.8-7.5-9.4V6L12 3Z"/></svg>';
+var ICON_USER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.4c.9-4 3.9-5.9 7.4-5.9s6.5 1.9 7.4 5.9"/></svg>';
+
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function dateToStr(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function strToDate(s){ var p = String(s).split('-'); return new Date(+p[0], (+p[1]) - 1, +p[2]); }
+function todayStr(){ return dateToStr(new Date()); }
+function shiftDate(s, n){ var d = strToDate(s); d.setDate(d.getDate() + n); return dateToStr(d); }
+function humanDate(s){ var d = strToDate(s); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function weekdayName(s){ return WEEKDAYS[strToDate(s).getDay()]; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function hourInterval(t){
+  if(!/^\d{2}:\d{2}$/.test(t || '')) return '';
+  var h = parseInt(t.slice(0, 2), 10);
+  return '~ ' + pad(h) + ':00 – ' + pad((h + 1) % 24) + ':00';
+}
+
+/* ==================== хранилище ==================== */
+function loadRecords(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(r){
+      return r && typeof r === 'object' &&
+             typeof r.date === 'string' &&
+             typeof r.time === 'string' &&
+             typeof r.sys === 'number' && isFinite(r.sys) &&
+             typeof r.dia === 'number' && isFinite(r.dia);
+    }).map(function(r){
+      return {
+        id: r.id || uid(),
+        date: r.date,
+        time: r.time,
+        sys: r.sys,
+        dia: r.dia,
+        pulse: (typeof r.pulse === 'number' && isFinite(r.pulse)) ? r.pulse : null
+      };
+    });
+  }catch(e){ return []; }
+}
+function saveRecords(arr){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }catch(e){}
+}
+
+/* ==================== умный анализ ==================== */
+function getNormContext(records){
+  var n = records.length;
+  if(n >= NORM_MIN_COUNT){
+    var s = 0, d = 0;
+    records.forEach(function(r){ s += r.sys; d += r.dia; });
+    var avgSys = Math.round(s / n);
+    var avgDia = Math.round(d / n);
+    return {
+      mode: 'personal',
+      count: n,
+      avgSys: avgSys,
+      avgDia: avgDia,
+      tSys: Math.max(15, Math.round(avgSys * 0.15)),
+      tDia: Math.max(15, Math.round(avgDia * 0.15))
+    };
+  }
+  return { mode: 'standard', count: n };
+}
+
+function classify(r, ctx){
+  if(ctx.mode === 'personal'){
+    if(r.sys >= ctx.avgSys + ctx.tSys || r.dia >= ctx.avgDia + ctx.tDia) return 'high';
+    if(r.sys <= ctx.avgSys - ctx.tSys || r.dia <= ctx.avgDia - ctx.tDia) return 'low';
+    return 'normal';
+  }
+  if(r.sys >= 135 || r.dia >= 85) return 'high';
+  if(r.sys < 100 || r.dia < 60) return 'low';
+  return 'normal';
+}
+function statusLabel(s){
+  return s === 'high' ? 'Повышено' : (s === 'low' ? 'Понижено' : 'В норме');
+}
+
+/* ==================== состояние ==================== */
+var state = { date: todayStr(), records: loadRecords() };
+var currentDay = todayStr();
+var editingId = null;
+var confirmCb = null;
+var toastTimer = null;
+var dayExpanded = false;
+var doctorReportText = '';
+
+/* ==================== рендер ==================== */
+function renderDateBar(){
+  var today = todayStr();
+  var isToday = state.date === today;
+  $('dow').textContent = weekdayName(state.date) + (isToday ? ' · сегодня' : '');
+  $('dmy').textContent = humanDate(state.date);
+  $('todayBtn').disabled = isToday;
+  $('nextDay').disabled = state.date >= today;
+}
+
+function renderMode(){
+  var ctx = getNormContext(state.records);
+  var box = $('mode');
+  if(ctx.mode === 'personal'){
+    box.innerHTML =
+      '<span style="flex:none">' + ICON_USER + '</span>' +
+      '<div>' +
+        '<div class="mode-title">Оценка по личной норме</div>' +
+        '<div class="mode-sub">Среднее по ' + ctx.count + ' замерам: <b>' + ctx.avgSys + '/' + ctx.avgDia + '</b>. ' +
+        'Отклонение более чем на ±' + ctx.tSys + '/' + ctx.tDia + ' мм рт. ст. считается отклонением от вашей нормы.</div>' +
+      '</div>';
+  }else{
+    var left = NORM_MIN_COUNT - ctx.count;
+    box.innerHTML =
+      '<span style="flex:none">' + ICON_SHIELD + '</span>' +
+      '<div>' +
+        '<div class="mode-title">Оценка по стандартным нормам</div>' +
+        '<div class="mode-sub">Норма: 100–135 / 60–85 мм рт. ст. ' +
+        'Личная норма появится после ' + NORM_MIN_COUNT + ' замеров — осталось ' + left + '.</div>' +
+      '</div>';
+  }
+}
+
+function renderRecords(){
+  var ctx = getNormContext(state.records);
+  var allRecs = state.records.filter(function(r){ return r.date === state.date; })
+    .sort(function(a, b){
+      if(a.time !== b.time) return a.time < b.time ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    });
+
+  var recs = dayExpanded ? allRecs : allRecs.slice(0, 5);
+
+  $('dayCount').textContent = allRecs.length ? String(allRecs.length) : '';
+  $('dayHint').hidden = allRecs.length === 0;
+
+  var box = $('records');
+
+  if(!allRecs.length){
+    box.innerHTML =
+      '<div class="empty">' +
+        '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/>' +
+        '</svg>' +
+        '<div>За этот день замеров нет</div>' +
+        '<div class="empty-sub">Добавьте первый замер с помощью формы выше</div>' +
+      '</div>';
+    return;
+  }
+
+  var html = recs.map(function(r){
+    var st = classify(r, ctx);
+    return '<div class="rec rec--' + st + '">' +
+      '<div class="rec-time">' +
+        '<div class="rt-main">' + r.time + '</div>' +
+        '<div class="rt-int" title="Ориентировочный период замера">' + hourInterval(r.time) + '</div>' +
+      '</div>' +
+      '<div class="rec-main">' +
+        '<div class="rec-vals">' +
+          '<span class="bp">' + r.sys + '<span class="sep">/</span>' + r.dia + '</span>' +
+          (r.pulse ? '<span class="pulse">пульс ' + r.pulse + '</span>' : '') +
+        '</div>' +
+        '<span class="badge ' + st + '">' + statusLabel(st) + '</span>' +
+      '</div>' +
+      '<div class="rec-actions">' +
+        '<button type="button" class="iconbtn sm" data-edit="' + r.id + '" aria-label="Изменить">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7.5 18.5 3 20l1.5-4.5Z"/>' +
+          '</svg>' +
+        '</button>' +
+        '<button type="button" class="iconbtn sm" data-del="' + r.id + '" aria-label="Удалить">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>' +
+          '</svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  if(allRecs.length > 5){
+    html += '<button type="button" class="showmore" data-expand="1">' +
+      (dayExpanded
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>') +
+      '<span>' + (dayExpanded ? 'Свернуть' : 'Показать все (еще ' + (allRecs.length - 5) + ')') + '</span>' +
+    '</button>';
+  }
+
+  box.innerHTML = html;
+}
+
+function render(){
+  renderDateBar();
+  renderMode();
+  renderRecords();
+}
+
+/* ==================== тост и модальные окна ==================== */
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function openModal(id){ $(id).hidden = false; }
+function closeModal(id){ $(id).hidden = true; }
+
+['editModal','confirmModal','doctorModal'].forEach(function(id){
+  $(id).addEventListener('click', function(e){
+    if(e.target === this) closeModal(id);
+  });
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    closeModal('editModal');
+    closeModal('confirmModal');
+    closeModal('doctorModal');
+  }
+});
+
+/* ==================== валидация ==================== */
+function isValidBp(s, d){
+  return isFinite(s) && isFinite(d) && s >= 40 && s <= 300 && d >= 20 && d <= 200 && s > d;
+}
+function isValidPulse(p){ return isFinite(p) && p >= 20 && p <= 250; }
+
+/* ==================== добавление ==================== */
+$('bpForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var sys = parseInt($('sys').value, 10);
+  var dia = parseInt($('dia').value, 10);
+  var pulseStr = String($('pulse').value).trim();
+  var pulse = pulseStr ? parseInt(pulseStr, 10) : null;
+
+  if(!isValidBp(sys, dia)){
+    toast('Проверьте значения давления (верхнее должно быть больше нижнего)');
+    return;
+  }
+  if(pulse !== null && !isValidPulse(pulse)){
+    toast('Проверьте значение пульса');
+    return;
+  }
+
+  var now = new Date();
+  var time = pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+  state.records.push({
+    id: uid(),
+    date: state.date,
+    time: time,
+    sys: sys,
+    dia: dia,
+    pulse: pulse
+  });
+  saveRecords(state.records);
+  this.reset();
+  render();
+
+  var isToday = state.date === todayStr();
+  toast(isToday ? 'Замер добавлен' : 'Замер добавлен на ' + humanDate(state.date));
+});
+
+/* ==================== действия со списком ==================== */
+$('records').addEventListener('click', function(e){
+  var exp = e.target.closest ? e.target.closest('[data-expand]') : null;
+  if(exp){
+    dayExpanded = !dayExpanded;
+    renderRecords();
+    return;
+  }
+
+  var btn = e.target.closest ? e.target.closest('button') : null;
+  if(!btn) return;
+  if(btn.getAttribute('data-edit')) openEdit(btn.getAttribute('data-edit'));
+  else if(btn.getAttribute('data-del')) askDelete(btn.getAttribute('data-del'));
+});
+
+function openEdit(id){
+  var r = state.records.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  editingId = id;
+  $('eSys').value = r.sys;
+  $('eDia').value = r.dia;
+  $('ePulse').value = (r.pulse === null || r.pulse === undefined) ? '' : r.pulse;
+  $('eDate').value = r.date;
+  $('eTime').value = r.time;
+  openModal('editModal');
+  setTimeout(function(){ try{ $('eSys').focus(); }catch(err){} }, 60);
+}
+
+$('editClose').addEventListener('click', function(){ closeModal('editModal'); });
+$('editCancel').addEventListener('click', function(){ closeModal('editModal'); });
+
+$('editForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = state.records.filter(function(x){ return x.id === editingId; })[0];
+  if(!r){ closeModal('editModal'); return; }
+
+  var sys = parseInt($('eSys').value, 10);
+  var dia = parseInt($('eDia').value, 10);
+  var pulseStr = String($('ePulse').value).trim();
+  var pulse = pulseStr ? parseInt(pulseStr, 10) : null;
+  var date = $('eDate').value;
+  var time = $('eTime').value;
+
+  if(!isValidBp(sys, dia)){ toast('Проверьте значения давления'); return; }
+  if(pulse !== null && !isValidPulse(pulse)){ toast('Проверьте значение пульса'); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Укажите дату'); return; }
+  if(!/^\d{2}:\d{2}$/.test(time)){ toast('Укажите время'); return; }
+
+  var moved = (date !== r.date);
+
+  r.sys = sys;
+  r.dia = dia;
+  r.pulse = pulse;
+  r.date = date;
+  r.time = time;
+
+  saveRecords(state.records);
+  closeModal('editModal');
+  render();
+  toast(moved ? 'Замер перемещён на ' + humanDate(date) : 'Изменения сохранены');
+});
+
+$('editDelete').addEventListener('click', function(){
+  if(editingId) askDelete(editingId);
+});
+
+function askDelete(id){
+  var r = state.records.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  $('confirmText').textContent = 'Замер ' + r.time + ' (' + r.sys + '/' + r.dia + ') будет удалён без возможности восстановления.';
+  confirmCb = function(){
+    state.records = state.records.filter(function(x){ return x.id !== id; });
+    saveRecords(state.records);
+    closeModal('confirmModal');
+    closeModal('editModal');
+    render();
+    toast('Замер удалён');
+  };
+  openModal('confirmModal');
+}
+
+$('confirmNo').addEventListener('click', function(){ closeModal('confirmModal'); });
+$('confirmYes').addEventListener('click', function(){
+  var cb = confirmCb;
+  confirmCb = null;
+  if(typeof cb === 'function') cb();
+});
+
+/* ==================== отчёт для врача ==================== */
+function avgOf(recs){
+  var s = 0, d = 0, p = 0, pn = 0;
+  recs.forEach(function(r){
+    s += r.sys;
+    d += r.dia;
+    if(typeof r.pulse === 'number'){ p += r.pulse; pn++; }
+  });
+  var n = recs.length;
+  return {
+    n: n,
+    sys: n ? Math.round(s / n) : null,
+    dia: n ? Math.round(d / n) : null,
+    pulse: pn ? Math.round(p / pn) : null
+  };
+}
+function bucketKey(time){
+  var h = parseInt(String(time).slice(0, 2), 10);
+  if(!isFinite(h)) h = 0;
+  if(h >= 5 && h < 12) return 'morning';
+  if(h >= 12 && h < 18) return 'day';
+  if(h >= 18) return 'evening';
+  return 'night';
+}
+function bucketsOf(recs){
+  var out = { morning: [], day: [], evening: [], night: [] };
+  recs.forEach(function(r){ out[bucketKey(r.time)].push(r); });
+  return {
+    morning: avgOf(out.morning),
+    day: avgOf(out.day),
+    evening: avgOf(out.evening),
+    night: avgOf(out.night)
+  };
+}
+function findExtreme(recs, key, max){
+  var best = null;
+  recs.forEach(function(r){
+    if(best === null || (max ? r[key] > best[key] : r[key] < best[key])) best = r;
+  });
+  return best;
+}
+function fmtExtreme(rec, key){
+  if(!rec) return '—';
+  return rec[key] + ' — ' + humanDate(rec.date) + ', ' + rec.time;
+}
+function buildDoctorData(){
+  var all = loadRecords().slice().sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    if(a.time !== b.time) return a.time < b.time ? -1 : 1;
+    return 0;
+  });
+
+  var ctx = getNormContext(all);
+  var today = todayStr();
+  var cutoff = shiftDate(today, -29);
+  var last30 = all.filter(function(r){ return r.date >= cutoff && r.date <= today; });
+
+  var dates = all.map(function(r){ return r.date; }).sort();
+  var period = '—';
+  if(dates.length){
+    period = humanDate(dates[0]);
+    if(dates[dates.length - 1] !== dates[0]){
+      period += ' — ' + humanDate(dates[dates.length - 1]);
+    }
+  }
+
+  var dayMap = {};
+  all.forEach(function(r){
+    if(!dayMap[r.date]) dayMap[r.date] = [];
+    dayMap[r.date].push(r);
+  });
+  var days = Object.keys(dayMap).sort().reverse().map(function(d){
+    return {
+      date: d,
+      records: dayMap[d].slice().sort(function(a, b){
+        if(a.time !== b.time) return a.time < b.time ? -1 : 1;
+        return 0;
+      })
+    };
+  });
+
+  var high = 0, low = 0;
+  all.forEach(function(r){
+    var st = classify(r, ctx);
+    if(st === 'high') high++;
+    else if(st === 'low') low++;
+  });
+
+  return {
+    all: all,
+    ctx: ctx,
+    period: period,
+    count: all.length,
+    last30: avgOf(last30),
+    overall: avgOf(all),
+    overallBuckets: bucketsOf(all),
+    last30Buckets: bucketsOf(last30),
+    maxSys: findExtreme(all, 'sys', true),
+    maxDia: findExtreme(all, 'dia', true),
+    minSys: findExtreme(all, 'sys', false),
+    minDia: findExtreme(all, 'dia', false),
+    high: high,
+    low: low,
+    days: days
+  };
+}
+function avgCell(a){ return a.n ? a.sys + '/' + a.dia : '—'; }
+function pulseCell(a){ return a.pulse === null ? '—' : String(a.pulse); }
+
+function buildDoctorHtml(d){
+  if(!d.count){
+    return '<div class="doc-section">' +
+      '<div class="doc-line"><span>Данных пока нет</span><b>—</b></div>' +
+    '</div>';
+  }
+
+  var html = '';
+
+  html += '<div class="doc-section">' +
+    '<div class="doc-h">Общая информация</div>' +
+    '<div class="doc-line"><span>Период наблюдений</span><b>' + d.period + '</b></div>' +
+    '<div class="doc-line"><span>Всего замеров</span><b>' + d.count + '</b></div>' +
+    '<div class="doc-line"><span>Оценка</span><b>' +
+      (d.ctx.mode === 'personal'
+        ? 'личная норма ' + d.ctx.avgSys + '/' + d.ctx.avgDia
+        : 'стандартные нормы') +
+    '</b></div>' +
+  '</div>';
+
+  html += '<div class="doc-section">' +
+    '<div class="doc-h">Средние показатели</div>' +
+    '<div class="doc-table">' +
+      '<div class="doc-row head"><div>Период</div><div>Замеров</div><div>Среднее АД</div><div>Пульс</div></div>' +
+      '<div class="doc-row"><div>Всё время</div><div class="num">' + d.overall.n + '</div><div class="num">' + avgCell(d.overall) + '</div><div class="num">' + pulseCell(d.overall) + '</div></div>' +
+      '<div class="doc-row"><div>30 дней</div><div class="num">' + d.last30.n + '</div><div class="num">' + avgCell(d.last30) + '</div><div class="num">' + pulseCell(d.last30) + '</div></div>' +
+    '</div>' +
+    '<div class="doc-sub">По времени суток (всё время / 30 дней)</div>' +
+    '<div class="doc-table">' +
+      '<div class="doc-row head"><div>Время</div><div>Всё время</div><div>Пульс</div><div>30 дней</div></div>';
+
+  [['Утро','morning'],['День','day'],['Вечер','evening'],['Ночь','night']].forEach(function(pair){
+    var a = d.overallBuckets[pair[1]];
+    var b = d.last30Buckets[pair[1]];
+    html += '<div class="doc-row">' +
+      '<div>' + pair[0] + '</div>' +
+      '<div class="num">' + (a.n ? avgCell(a) : '—') + '</div>' +
+      '<div class="num">' + (a.n ? pulseCell(a) : '—') + '</div>' +
+      '<div class="num">' + (b.n ? avgCell(b) : '—') + '</div>' +
+    '</div>';
+  });
+
+  html += '</div></div>';
+
+  html += '<div class="doc-section">' +
+    '<div class="doc-h">Крайние значения</div>' +
+    '<div class="doc-line"><span>Максимум верхнего</span><b>' + fmtExtreme(d.maxSys, 'sys') + '</b></div>' +
+    '<div class="doc-line"><span>Максимум нижнего</span><b>' + fmtExtreme(d.maxDia, 'dia') + '</b></div>' +
+    '<div class="doc-line"><span>Минимум верхнего</span><b>' + fmtExtreme(d.minSys, 'sys') + '</b></div>' +
+    '<div class="doc-line"><span>Минимум нижнего</span><b>' + fmtExtreme(d.minDia, 'dia') + '</b></div>' +
+  '</div>';
+
+  html += '<div class="doc-section">' +
+    '<div class="doc-h">Эпизоды отклонений</div>' +
+    '<div class="doc-line"><span>Повышенное давление</span><b>' + d.high + '</b></div>' +
+    '<div class="doc-line"><span>Пониженное давление</span><b>' + d.low + '</b></div>' +
+  '</div>';
+
+  html += '<div class="doc-section">' +
+    '<div class="doc-h">Замеры по дням</div>';
+
+  d.days.forEach(function(day){
+    html += '<div class="doc-day">' +
+      '<div class="doc-date">' + humanDate(day.date) + ' · ' + weekdayName(day.date) + '</div>';
+    day.records.forEach(function(r){
+      var st = classify(r, d.ctx);
+      html += '<div class="doc-rec">' +
+        '<span class="t">' + r.time + ' ' + hourInterval(r.time) + '</span>' +
+        '<span class="v">' + r.sys + '/' + r.dia + '</span>' +
+        '<span class="p">' + (typeof r.pulse === 'number' ? 'пульс ' + r.pulse : 'пульс —') + '</span>' +
+        '<span class="s">' + statusLabel(st) + '</span>' +
+      '</div>';
+    });
+    html += '</div>';
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function buildDoctorText(d){
+  var lines = [];
+  lines.push('Отчет для врача');
+  lines.push('Период наблюдений: ' + d.period);
+  lines.push('Всего замеров: ' + d.count);
+  lines.push('Оценка: ' + (d.ctx.mode === 'personal'
+    ? 'личная норма ' + d.ctx.avgSys + '/' + d.ctx.avgDia + ' (±' + d.ctx.tSys + '/' + d.ctx.tDia + ')'
+    : 'стандартные нормы'));
+
+  lines.push('');
+  lines.push('Средние показатели:');
+  lines.push('- Всё время: ' + d.overall.n + ' замеров, ' + (d.overall.n ? d.overall.sys + '/' + d.overall.dia : '—') + ', пульс ' + (d.overall.pulse === null ? '—' : d.overall.pulse));
+  lines.push('- Последние 30 дней: ' + d.last30.n + ' замеров, ' + (d.last30.n ? d.last30.sys + '/' + d.last30.dia : '—') + ', пульс ' + (d.last30.pulse === null ? '—' : d.last30.pulse));
+
+  lines.push('');
+  lines.push('По времени суток (всё время):');
+  [['Утро','morning'],['День','day'],['Вечер','evening'],['Ночь','night']].forEach(function(pair){
+    var a = d.overallBuckets[pair[1]];
+    lines.push('- ' + pair[0] + ': ' + (a.n ? a.sys + '/' + a.dia + ', пульс ' + (a.pulse === null ? '—' : a.pulse) : '—') + ' (' + a.n + ')');
+  });
+
+  lines.push('По времени суток (30 дней):');
+  [['Утро','morning'],['День','day'],['Вечер','evening'],['Ночь','night']].forEach(function(pair){
+    var a = d.last30Buckets[pair[1]];
+    lines.push('- ' + pair[0] + ': ' + (a.n ? a.sys + '/' + a.dia + ', пульс ' + (a.pulse === null ? '—' : a.pulse) : '—') + ' (' + a.n + ')');
+  });
+
+  lines.push('');
+  lines.push('Крайние значения:');
+  lines.push('- Максимум верхнего: ' + fmtExtreme(d.maxSys, 'sys'));
+  lines.push('- Максимум нижнего: ' + fmtExtreme(d.maxDia, 'dia'));
+  lines.push('- Минимум верхнего: ' + fmtExtreme(d.minSys, 'sys'));
+  lines.push('- Минимум нижнего: ' + fmtExtreme(d.minDia, 'dia'));
+
+  lines.push('');
+  lines.push('Эпизоды: повышенное давление ' + d.high + ', пониженное давление ' + d.low);
+
+  lines.push('');
+  lines.push('Замеры по дням:');
+  d.days.forEach(function(day){
+    lines.push('');
+    lines.push(humanDate(day.date) + ' (' + weekdayName(day.date) + ')');
+    day.records.forEach(function(r){
+      var st = classify(r, d.ctx);
+      lines.push('  ' + r.time + ' (' + hourInterval(r.time) + ') — ' + r.sys + '/' + r.dia + ', пульс ' + (typeof r.pulse === 'number' ? r.pulse : '—') + ', ' + statusLabel(st));
+    });
+  });
+
+  return lines.join('\n');
+}
+
+function openDoctor(){
+  var d = buildDoctorData();
+  $('doctorBody').innerHTML = buildDoctorHtml(d);
+  doctorReportText = buildDoctorText(d);
+  openModal('doctorModal');
+}
+
+function fallbackCopy(text, done){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    done();
+  }catch(e){
+    toast('Не удалось скопировать отчет');
+  }
+}
+
+function copyDoctorReport(){
+  var text = doctorReportText;
+  if(!text) return;
+  function done(){ toast('Отчет скопирован'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){
+      fallbackCopy(text, done);
+    });
+  }else{
+    fallbackCopy(text, done);
+  }
+}
+
+$('doctorBtn').addEventListener('click', openDoctor);
+$('doctorClose').addEventListener('click', function(){ closeModal('doctorModal'); });
+$('doctorCloseBtn').addEventListener('click', function(){ closeModal('doctorModal'); });
+$('doctorCopy').addEventListener('click', copyDoctorReport);
+
+/* ==================== навигация по датам ==================== */
+$('prevDay').addEventListener('click', function(){
+  state.date = shiftDate(state.date, -1);
+  dayExpanded = false;
+  render();
+});
+$('nextDay').addEventListener('click', function(){
+  if(state.date >= todayStr()) return;
+  state.date = shiftDate(state.date, 1);
+  if(state.date > todayStr()) state.date = todayStr();
+  dayExpanded = false;
+  render();
+});
+$('todayBtn').addEventListener('click', function(){
+  state.date = todayStr();
+  dayExpanded = false;
+  render();
+});
+
+/* ==================== автоматическая смена суток ==================== */
+function checkDayRollover(){
+  var t = todayStr();
+  if(t === currentDay) return;
+  var wasOnToday = (state.date === currentDay);
+  currentDay = t;
+  if(wasOnToday){
+    state.date = t;
+    state.records = loadRecords();
+    dayExpanded = false;
+    render();
+    toast('Наступил новый день — открыта новая страница');
+  }else{
+    renderDateBar();
+  }
+}
+
+function scheduleMidnight(){
+  var now = new Date();
+  var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+  var delay = next.getTime() - now.getTime();
+  if(delay < 1000) delay = 1000;
+  setTimeout(function(){
+    checkDayRollover();
+    scheduleMidnight();
+  }, delay);
+}
+
+setInterval(checkDayRollover, 15000);
+scheduleMidnight();
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) checkDayRollover();
+});
+window.addEventListener('focus', checkDayRollover);
+
+/* ==================== старт ==================== */
+render();
+
+})();
+</script>
+</body>
+</html>
