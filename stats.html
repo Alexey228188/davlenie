@@ -133,16 +133,21 @@ b{font-weight:600;color:var(--text)}
   -webkit-appearance:none;appearance:none;
 }
 
-/* ---------- режим оценки ---------- */
-.mode{
-  display:flex;gap:11px;align-items:flex-start;
-  padding:13px 15px;border-radius:12px;
+/* ---------- профиль-бейдж ---------- */
+.profile-badge{
+  display:flex;align-items:center;gap:11px;
+  width:100%;padding:13px 15px;border-radius:12px;
   background:var(--surface);border:1px solid var(--border-soft);
-  margin-bottom:14px;
+  color:inherit;text-align:left;font-family:inherit;font-size:inherit;
+  cursor:pointer;margin-bottom:14px;
+  transition:background .15s,border-color .15s;
 }
-.mode svg{flex:none;color:var(--accent);margin-top:2px}
-.mode-title{font-size:13.5px;font-weight:600}
-.mode-sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.profile-badge:hover{background:var(--surface-2);border-color:var(--border)}
+.profile-badge > svg:first-child{flex:none;color:var(--accent);margin-top:2px}
+.profile-badge > svg:last-child{flex:none;color:var(--muted);margin-left:auto}
+.pb-text{flex:1;min-width:0}
+.pb-title{font-size:13.5px;font-weight:600}
+.pb-sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
 
 /* ---------- графики ---------- */
 .chartcard{margin-bottom:14px}
@@ -205,12 +210,104 @@ b{font-weight:600;color:var(--text)}
 .empty{text-align:center;padding:36px 18px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13.5px}
 .empty svg{margin:0 auto 10px;color:#3d4653}
 
+/* ---------- модалка профиля ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:60;padding:16px;
+  background:rgba(8,10,13,.68);
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+}
+.modal{
+  width:100%;max-width:440px;padding:18px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);
+  max-height:calc(100vh - 32px);overflow-y:auto;
+}
+.modal h3{font-size:16px;font-weight:600}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.iconbtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;flex:none;
+  border-radius:9px;border-color:transparent;background:transparent;color:var(--muted);
+  cursor:pointer;transition:background .15s,color .15s;border:1px solid transparent;
+}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.modal-actions{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:42px;padding:0 16px;border-radius:11px;
+  border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text);font-size:14px;cursor:pointer;transition:.15s;
+}
+.btn:hover{background:#252b33}
+.btn.primary{background:#33475e;border-color:#3e5671;color:#dde7f2}
+.btn.primary:hover{background:#3a5169}
+
+.profile-intro{
+  font-size:13px;color:var(--text-dim);line-height:1.5;
+  margin-bottom:16px;
+}
+.profile-section{margin-bottom:16px}
+.profile-label{
+  font-size:12px;color:var(--muted);letter-spacing:.03em;
+  margin-bottom:8px;
+}
+.gender-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gender-btn{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:14px 8px;border-radius:11px;
+  border:1px solid var(--border);background:#14181c;
+  color:var(--text-dim);cursor:pointer;font-size:13px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.gender-btn:hover{background:var(--surface-2)}
+.gender-btn svg{color:var(--muted);transition:color .15s}
+.gender-btn.active{
+  border-color:rgba(127,157,196,.5);
+  background:var(--accent-soft);color:var(--text);
+}
+.gender-btn.active svg{color:var(--accent)}
+
+.age-mode-toggle{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  margin-bottom:10px;padding:3px;
+  border-radius:10px;border:1px solid var(--border);
+  background:#14181c;
+}
+.age-mode-btn{
+  padding:8px 10px;border-radius:8px;border:none;background:transparent;
+  color:var(--text-dim);font-size:12.5px;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.age-mode-btn:hover{color:var(--text)}
+.age-mode-btn.active{background:var(--surface-2);color:var(--text)}
+
+.field-years input{
+  width:100%;height:46px;border-radius:11px;
+  border:1px solid var(--border);background:#14181c;
+  color:var(--text);font-family:inherit;font-size:15px;
+  padding:0 12px;text-align:left;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field-years input:focus{outline:none;border-color:#3f5a7a;box-shadow:0 0 0 3px rgba(127,157,196,.1)}
+
+.birthdate-hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+.profile-norm{
+  display:flex;gap:10px;align-items:center;
+  padding:11px 13px;border-radius:10px;
+  border:1px solid var(--border-soft);background:var(--surface-2);
+  font-size:13px;margin-bottom:14px;line-height:1.4;
+}
+.profile-norm svg{flex:none;color:var(--accent)}
+.profile-norm .pn-num{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+
 /* ---------- адаптив ---------- */
 @media (max-width:600px){
   .wrap{padding:14px 14px 48px}
   .topbar-in{padding:10px 14px}
 }
-
 @media (max-width:480px){
   .wrap{padding:12px 12px 44px}
   .topbar-in{padding:10px 12px;gap:8px}
@@ -222,13 +319,13 @@ b{font-weight:600;color:var(--text)}
   .custom-grid{gap:8px}
   .tabs{gap:6px}
   .tab{padding:7px 12px;font-size:12.5px}
+  .modal-backdrop{padding:12px}
+  .modal{padding:16px}
 }
-
 @media (max-width:430px){
   .backlink span{display:none}
   .backlink{padding:7px 8px 7px 6px}
 }
-
 @media (max-width:400px){
   .custom-grid{grid-template-columns:1fr}
   .custom-grid .field:first-child{grid-column:auto}
@@ -237,8 +334,11 @@ b{font-weight:600;color:var(--text)}
   .rt-main{font-size:13.5px}
   .rt-sub{margin-top:0;font-size:11px}
   .rec-main{flex:1 1 auto;min-width:0}
+  .modal{padding:14px}
+  .modal .modal-actions{flex-direction:column;align-items:stretch;gap:8px}
+  .modal .modal-actions .spacer{display:none}
+  .modal .modal-actions .btn{width:100%;height:44px;justify-content:center}
 }
-
 @media (max-width:360px){
   .stat-value{font-size:18px}
   .stat-sub{font-size:11px}
@@ -297,9 +397,16 @@ b{font-weight:600;color:var(--text)}
     </div>
   </section>
 
-  <div class="cards" id="cards"></div>
+  <button class="profile-badge" id="profileBadge" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.4c.9-4 3.9-5.9 7.4-5.9s6.5 1.9 7.4 5.9"/></svg>
+    <div class="pb-text">
+      <div class="pb-title" id="pbTitle">Профиль</div>
+      <div class="pb-sub" id="pbSub">Возрастная норма · Нажмите, чтобы изменить</div>
+    </div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
 
-  <section class="mode" id="mode"></section>
+  <div class="cards" id="cards"></div>
 
   <section class="card chartcard">
     <div class="charthead">
@@ -333,6 +440,65 @@ b{font-weight:600;color:var(--text)}
 
 </main>
 
+<!-- профиль -->
+<div class="modal-backdrop" id="profileModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal-head">
+      <h3 id="profileTitle">Данные профиля</h3>
+      <button type="button" class="iconbtn" id="profileClose" aria-label="Закрыть">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="profile-intro" id="profileIntro">Укажите пол и возраст — от этого зависит ваша персональная норма давления.</p>
+
+    <div class="profile-section">
+      <div class="profile-label">Пол</div>
+      <div class="gender-toggle" id="genderToggle">
+        <button type="button" class="gender-btn" data-gender="male">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="14.5" r="5"/><path d="M14 10l5-5"/><path d="M14 5h5v5"/></svg>
+          <span>Мужчина</span>
+        </button>
+        <button type="button" class="gender-btn" data-gender="female">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></svg>
+          <span>Женщина</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-label">Возраст</div>
+      <div class="age-mode-toggle">
+        <button type="button" class="age-mode-btn active" data-mode="years">Полных лет</button>
+        <button type="button" class="age-mode-btn" data-mode="birthdate">Дата рождения</button>
+      </div>
+
+      <div class="field-years" id="ageYearsBlock">
+        <input type="number" id="ageYearsInput" inputmode="numeric" min="10" max="110" step="1" placeholder="Например, 35">
+      </div>
+
+      <div id="ageBirthdateBlock" hidden>
+        <div class="datepick" id="birthdatePickWrap">
+          <span class="datepick-value empty" id="birthdateDisplay" data-placeholder="Выберите дату рождения">Выберите дату рождения</span>
+          <svg class="datepick-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>
+          <input type="date" id="birthdateInput">
+        </div>
+        <div class="birthdate-hint" id="birthdateHint">Возраст будет рассчитан автоматически.</div>
+      </div>
+    </div>
+
+    <div class="profile-norm" id="profileNormPreview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <div id="profileNormText">Укажите пол и возраст, чтобы увидеть вашу норму</div>
+    </div>
+
+    <div class="modal-actions">
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="profileCancel">Отмена</button>
+      <button type="button" class="btn primary" id="profileSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (function(){
@@ -340,7 +506,7 @@ b{font-weight:600;color:var(--text)}
 
 /* ==================== константы и утилиты ==================== */
 var STORAGE_KEY = 'bp_records_v1';
-var NORM_MIN_COUNT = 12;
+var PROFILE_KEY = 'bp_profile_v1';
 var LIST_PREVIEW_LIMIT = 5;
 var CHART1_MIN_PX_PER_POINT = 55;
 var CHART1_PAN_LIMIT = 14;
@@ -348,8 +514,6 @@ var CHART1_PAN_LIMIT = 14;
 var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 var MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 
-var ICON_SHIELD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.6-3.2 7.6-7.5 9.4-4.3-1.8-7.5-4.8-7.5-9.4V6L12 3Z"/></svg>';
-var ICON_USER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.4c.9-4 3.9-5.9 7.4-5.9s6.5 1.9 7.4 5.9"/></svg>';
 var ICON_CHEVRON_DOWN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 var ICON_CHEVRON_UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 
@@ -367,7 +531,70 @@ function hourInterval(t){
   return '~ ' + pad(h) + ':00 – ' + pad((h + 1) % 24) + ':00';
 }
 
-/* ==================== хранилище ==================== */
+/* ==================== профиль ==================== */
+function loadProfile(){
+  try{
+    var raw = localStorage.getItem(PROFILE_KEY);
+    if(!raw) return null;
+    var p = JSON.parse(raw);
+    if(!p || typeof p !== 'object') return null;
+    if(p.gender !== 'male' && p.gender !== 'female') return null;
+    return p;
+  }catch(e){ return null; }
+}
+function saveProfile(p){
+  try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }catch(e){}
+}
+function getCurrentAge(profile){
+  if(!profile) return null;
+  if(profile.birthdate){
+    var b = strToDate(profile.birthdate);
+    if(isNaN(b.getTime())) return profile.age;
+    var now = new Date();
+    var age = now.getFullYear() - b.getFullYear();
+    var m = now.getMonth() - b.getMonth();
+    if(m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+    return Math.max(0, age);
+  }
+  if(typeof profile.age === 'number' && isFinite(profile.age)) return profile.age;
+  return null;
+}
+function getPersonalNorm(profile){
+  if(!profile || !profile.gender) return null;
+  var age = getCurrentAge(profile);
+  if(age === null) return null;
+  var g = profile.gender;
+  var sys, dia;
+  if(age < 30){
+    sys = g === 'male' ? 122 : 118;
+    dia = g === 'male' ? 78 : 75;
+  }else if(age < 40){
+    sys = g === 'male' ? 126 : 122;
+    dia = g === 'male' ? 80 : 78;
+  }else if(age < 50){
+    sys = g === 'male' ? 130 : 127;
+    dia = g === 'male' ? 84 : 82;
+  }else if(age < 60){
+    sys = g === 'male' ? 136 : 134;
+    dia = g === 'male' ? 87 : 86;
+  }else{
+    sys = g === 'male' ? 140 : 142;
+    dia = g === 'male' ? 88 : 88;
+  }
+  return { sys: sys, dia: dia, age: age, gender: g };
+}
+function classify(r, norm){
+  if(!norm) return 'normal';
+  if(r.sys >= norm.sys + 15 || r.dia >= norm.dia + 15) return 'high';
+  if(r.sys <= norm.sys - 15 || r.dia <= norm.dia - 15) return 'low';
+  return 'normal';
+}
+function statusLabel(s){
+  return s === 'high' ? 'Повышено' : (s === 'low' ? 'Понижено' : 'В норме');
+}
+function genderLabel(g){ return g === 'male' ? 'Мужчина' : 'Женщина'; }
+
+/* ==================== хранилище записей ==================== */
 function loadRecords(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -392,46 +619,29 @@ function loadRecords(){
   }catch(e){ return []; }
 }
 
-/* ==================== умный анализ ==================== */
-function getNormContext(records){
-  var n = records.length;
-  if(n >= NORM_MIN_COUNT){
-    var s = 0, d = 0;
-    records.forEach(function(r){ s += r.sys; d += r.dia; });
-    var avgSys = Math.round(s / n);
-    var avgDia = Math.round(d / n);
-    return {
-      mode: 'personal',
-      count: n,
-      avgSys: avgSys,
-      avgDia: avgDia,
-      tSys: Math.max(15, Math.round(avgSys * 0.15)),
-      tDia: Math.max(15, Math.round(avgDia * 0.15))
-    };
-  }
-  return { mode: 'standard', count: n };
-}
-
-function classify(r, ctx){
-  if(ctx.mode === 'personal'){
-    if(r.sys >= ctx.avgSys + ctx.tSys || r.dia >= ctx.avgDia + ctx.tDia) return 'high';
-    if(r.sys <= ctx.avgSys - ctx.tSys || r.dia <= ctx.avgDia - ctx.tDia) return 'low';
-    return 'normal';
-  }
-  if(r.sys >= 135 || r.dia >= 85) return 'high';
-  if(r.sys < 100 || r.dia < 60) return 'low';
-  return 'normal';
-}
-function statusLabel(s){
-  return s === 'high' ? 'Повышено' : (s === 'low' ? 'Понижено' : 'В норме');
-}
-
-/* ==================== состояние фильтра ==================== */
+/* ==================== состояние ==================== */
 var filter = { mode: 'month-current', day: null, from: null, to: null };
 var chart1 = null;
 var chart2 = null;
 var chartsOk = (typeof Chart !== 'undefined');
 var listExpanded = false;
+var profile = loadProfile();
+var profileFirstTime = !profile;
+var profileEditState = { gender: null, mode: 'years', age: null, birthdate: null };
+var birthdateRefresh = null;
+
+/* ==================== профиль-бейдж ==================== */
+function renderProfileBadge(){
+  var norm = getPersonalNorm(profile);
+  var age = getCurrentAge(profile);
+  if(!profile || !norm){
+    $('pbTitle').textContent = 'Профиль не заполнен';
+    $('pbSub').textContent = 'Укажите пол и возраст для точной оценки';
+    return;
+  }
+  $('pbTitle').textContent = genderLabel(profile.gender) + ', ' + age + ' лет';
+  $('pbSub').textContent = 'Возрастная норма ' + norm.sys + '/' + norm.dia + ' мм рт. ст. · Изменить';
+}
 
 /* ==================== кастомные date picker ==================== */
 function formatRuDate(s){
@@ -439,13 +649,11 @@ function formatRuDate(s){
   var d = strToDate(s);
   return d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] + ' ' + d.getFullYear();
 }
-
 function setupDatePicker(wrapId, inputId, displayId){
   var wrap = $(wrapId);
   var input = $(inputId);
   var display = $(displayId);
   var placeholder = display.getAttribute('data-placeholder') || 'Выберите дату';
-
   function refresh(){
     if(input.value){
       display.textContent = formatRuDate(input.value);
@@ -455,23 +663,177 @@ function setupDatePicker(wrapId, inputId, displayId){
       display.classList.add('empty');
     }
   }
-
   wrap.addEventListener('click', function(){
-    if(input.showPicker){
-      try{ input.showPicker(); }catch(err){}
-    }
+    if(input.showPicker){ try{ input.showPicker(); }catch(err){} }
   });
-
   input.addEventListener('change', refresh);
   input.addEventListener('input', refresh);
-
   refresh();
   return refresh;
 }
 
-var refreshDayDisplay = setupDatePicker('dayPickWrap', 'dayInput', 'dayDisplay');
-var refreshFromDisplay = setupDatePicker('fromPickWrap', 'fromInput', 'fromDisplay');
-var refreshToDisplay = setupDatePicker('toPickWrap', 'toInput', 'toDisplay');
+/* ==================== модалка профиля ==================== */
+function setupBirthdatePicker(){
+  var wrap = $('birthdatePickWrap');
+  var input = $('birthdateInput');
+  var display = $('birthdateDisplay');
+  var placeholder = display.getAttribute('data-placeholder') || 'Выберите дату рождения';
+  function refresh(){
+    if(input.value){
+      display.textContent = formatRuDate(input.value);
+      display.classList.remove('empty');
+      var b = strToDate(input.value);
+      var now = new Date();
+      var age = now.getFullYear() - b.getFullYear();
+      var m = now.getMonth() - b.getMonth();
+      if(m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+      if(isFinite(age) && age >= 0){
+        $('birthdateHint').textContent = 'Возраст: ' + age + ' лет. Норма будет обновляться автоматически.';
+      }else{
+        $('birthdateHint').textContent = 'Возраст будет рассчитан автоматически.';
+      }
+    }else{
+      display.textContent = placeholder;
+      display.classList.add('empty');
+      $('birthdateHint').textContent = 'Возраст будет рассчитан автоматически.';
+    }
+  }
+  wrap.addEventListener('click', function(){
+    if(input.showPicker){ try{ input.showPicker(); }catch(err){} }
+  });
+  input.addEventListener('change', function(){ refresh(); updateNormPreview(); });
+  input.addEventListener('input', function(){ refresh(); updateNormPreview(); });
+  refresh();
+  return refresh;
+}
+
+function updateNormPreview(){
+  var draft = { gender: profileEditState.gender, age: null, birthdate: null };
+  if(profileEditState.mode === 'birthdate'){
+    draft.birthdate = $('birthdateInput').value || null;
+  }else{
+    var v = parseInt($('ageYearsInput').value, 10);
+    draft.age = (isFinite(v) && v >= 10 && v <= 110) ? v : null;
+  }
+  var txt = $('profileNormText');
+  var norm = getPersonalNorm(draft);
+  if(!norm){
+    txt.innerHTML = 'Укажите пол и возраст, чтобы увидеть вашу норму';
+    return;
+  }
+  txt.innerHTML = 'Возрастная норма для ' + genderLabel(draft.gender).toLowerCase() +
+    ' в ' + norm.age + ' лет: <span class="pn-num">' + norm.sys + '/' + norm.dia + '</span> мм рт. ст.';
+}
+
+function setGender(g){
+  profileEditState.gender = g;
+  var btns = document.querySelectorAll('#genderToggle .gender-btn');
+  for(var i = 0; i < btns.length; i++){
+    if(btns[i].getAttribute('data-gender') === g) btns[i].classList.add('active');
+    else btns[i].classList.remove('active');
+  }
+  updateNormPreview();
+}
+function setAgeMode(mode){
+  profileEditState.mode = mode;
+  var btns = document.querySelectorAll('.age-mode-btn');
+  for(var i = 0; i < btns.length; i++){
+    if(btns[i].getAttribute('data-mode') === mode) btns[i].classList.add('active');
+    else btns[i].classList.remove('active');
+  }
+  if(mode === 'years'){
+    $('ageYearsBlock').hidden = false;
+    $('ageBirthdateBlock').hidden = true;
+  }else{
+    $('ageYearsBlock').hidden = true;
+    $('ageBirthdateBlock').hidden = false;
+    if(birthdateRefresh) birthdateRefresh();
+  }
+  updateNormPreview();
+}
+function openProfileModal(isFirstTime){
+  profileFirstTime = !!isFirstTime;
+  $('profileTitle').textContent = isFirstTime ? 'Добро пожаловать' : 'Данные профиля';
+  $('profileIntro').textContent = isFirstTime
+    ? 'Укажите пол и возраст — от этого зависит ваша персональная норма давления. Данные можно изменить в любой момент.'
+    : 'Измените пол или возраст — норма давления пересчитается сразу.';
+  $('profileClose').style.display = isFirstTime ? 'none' : '';
+  $('profileCancel').style.display = isFirstTime ? 'none' : '';
+  $('profileSave').textContent = isFirstTime ? 'Начать' : 'Сохранить';
+
+  profileEditState.gender = profile ? profile.gender : null;
+  profileEditState.mode = 'years';
+  profileEditState.age = null;
+  profileEditState.birthdate = null;
+
+  if(profile){
+    if(profile.birthdate){
+      profileEditState.mode = 'birthdate';
+      profileEditState.birthdate = profile.birthdate;
+    }else if(typeof profile.age === 'number'){
+      profileEditState.age = profile.age;
+    }
+  }
+  setGender(profileEditState.gender);
+  $('ageYearsInput').value = (profileEditState.age !== null) ? String(profileEditState.age) : '';
+  $('birthdateInput').value = profileEditState.birthdate || '';
+  setAgeMode(profileEditState.mode);
+  if(profileEditState.mode === 'birthdate' && birthdateRefresh) birthdateRefresh();
+  updateNormPreview();
+  $('profileModal').hidden = false;
+  setTimeout(function(){ try{ $('profileSave').focus(); }catch(e){} }, 80);
+}
+function closeProfileModal(){
+  if(!profileFirstTime) $('profileModal').hidden = true;
+}
+
+(function(){
+  var btns = document.querySelectorAll('#genderToggle .gender-btn');
+  for(var i = 0; i < btns.length; i++){
+    (function(b){
+      b.addEventListener('click', function(){ setGender(b.getAttribute('data-gender')); });
+    })(btns[i]);
+  }
+  var abtn = document.querySelectorAll('.age-mode-btn');
+  for(var j = 0; j < abtn.length; j++){
+    (function(b){
+      b.addEventListener('click', function(){ setAgeMode(b.getAttribute('data-mode')); });
+    })(abtn[j]);
+  }
+})();
+$('ageYearsInput').addEventListener('input', updateNormPreview);
+$('ageYearsInput').addEventListener('change', updateNormPreview);
+$('profileClose').addEventListener('click', closeProfileModal);
+$('profileCancel').addEventListener('click', closeProfileModal);
+$('profileModal').addEventListener('click', function(e){
+  if(e.target === this && !profileFirstTime) closeProfileModal();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && !profileFirstTime) closeProfileModal();
+});
+$('profileSave').addEventListener('click', function(){
+  var g = profileEditState.gender;
+  if(g !== 'male' && g !== 'female'){ alert('Выберите пол'); return; }
+  if(profileEditState.mode === 'years'){
+    var v = parseInt($('ageYearsInput').value, 10);
+    if(!isFinite(v) || v < 10 || v > 110){ alert('Введите возраст от 10 до 110 лет'); return; }
+    profile = { gender: g, age: v, birthdate: null };
+  }else{
+    var bd = $('birthdateInput').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(bd)){ alert('Укажите дату рождения'); return; }
+    if(bd > todayStr()){ alert('Дата рождения не может быть в будущем'); return; }
+    var tmp = { gender: g, age: null, birthdate: bd };
+    var ageCalc = getCurrentAge(tmp);
+    if(ageCalc === null || ageCalc < 10 || ageCalc > 110){ alert('Проверьте дату рождения'); return; }
+    profile = { gender: g, age: ageCalc, birthdate: bd };
+  }
+  saveProfile(profile);
+  profileFirstTime = false;
+  $('profileModal').hidden = true;
+  renderProfileBadge();
+  render();
+});
+$('profileBadge').addEventListener('click', function(){ openProfileModal(false); });
 
 /* ==================== диапазон ==================== */
 function rangeForFilter(){
@@ -498,7 +860,6 @@ function rangeForFilter(){
   }
   return { from: null, to: null };
 }
-
 function periodNote(range){
   if(!range.from || !range.to) return 'всё время';
   if(range.from === range.to) return fullShort(range.from);
@@ -511,7 +872,6 @@ function computeSummary(recs){
   var sSum = 0, dSum = 0, pSum = 0, pN = 0;
   var minSys = Infinity, minDia = Infinity, maxSys = -Infinity, maxDia = -Infinity;
   var daysMap = {};
-
   recs.forEach(function(r){
     sSum += r.sys;
     dSum += r.dia;
@@ -522,7 +882,6 @@ function computeSummary(recs){
     if(typeof r.pulse === 'number'){ pSum += r.pulse; pN++; }
     daysMap[r.date] = true;
   });
-
   return {
     n: n,
     days: Object.keys(daysMap).length,
@@ -535,7 +894,6 @@ function computeSummary(recs){
     maxDia: maxDia
   };
 }
-
 function renderSummary(recs){
   var box = $('cards');
   if(!recs.length){
@@ -569,29 +927,6 @@ function renderSummary(recs){
     '</div>';
 }
 
-/* ==================== индикатор режима ==================== */
-function renderMode(ctx){
-  var box = $('mode');
-  if(ctx.mode === 'personal'){
-    box.innerHTML =
-      '<span style="flex:none">' + ICON_USER + '</span>' +
-      '<div>' +
-        '<div class="mode-title">Оценка по личной норме</div>' +
-        '<div class="mode-sub">Среднее по ' + ctx.count + ' замерам: <b>' + ctx.avgSys + '/' + ctx.avgDia + '</b>. ' +
-        'Отклонение более чем на ±' + ctx.tSys + '/' + ctx.tDia + ' мм рт. ст. считается отклонением от вашей нормы.</div>' +
-      '</div>';
-  }else{
-    var left = NORM_MIN_COUNT - ctx.count;
-    box.innerHTML =
-      '<span style="flex:none">' + ICON_SHIELD + '</span>' +
-      '<div>' +
-        '<div class="mode-title">Оценка по стандартным нормам</div>' +
-        '<div class="mode-sub">Норма: 100–135 / 60–85 мм рт. ст. ' +
-        'Личная норма появится после ' + NORM_MIN_COUNT + ' замеров — осталось ' + left + '.</div>' +
-      '</div>';
-  }
-}
-
 /* ==================== графики ==================== */
 function tooltipStyle(){
   return {
@@ -610,16 +945,13 @@ function tooltipStyle(){
     bodyFont: { size: 12 }
   };
 }
-
 function destroyCharts(){
   if(chart1){ chart1.destroy(); chart1 = null; }
   if(chart2){ chart2.destroy(); chart2 = null; }
 }
-
 function renderCharts(recs, range){
   $('chart1note').textContent = periodNote(range);
   $('chart2note').textContent = periodNote(range);
-
   if(!chartsOk){
     var c1 = $('chart1'); if(c1) c1.style.display = 'none';
     var c2 = $('chart2'); if(c2) c2.style.display = 'none';
@@ -627,16 +959,12 @@ function renderCharts(recs, range){
     $('chart2fb').hidden = false;
     return;
   }
-
   destroyCharts();
-
   var dateMap = {};
   recs.forEach(function(r){ dateMap[r.date] = true; });
   var dateKeys = Object.keys(dateMap).sort();
   var singleDay = dateKeys.length === 1;
-
   var labels = [], sysData = [], diaData = [], pulseData = [];
-
   if(recs.length === 0){
     labels = [];
   }else if(singleDay){
@@ -647,9 +975,7 @@ function renderCharts(recs, range){
     labels = sorted.map(function(r){ return r.time; });
     sysData = sorted.map(function(r){ return r.sys; });
     diaData = sorted.map(function(r){ return r.dia; });
-    pulseData = sorted.map(function(r){
-      return (typeof r.pulse === 'number') ? r.pulse : null;
-    });
+    pulseData = sorted.map(function(r){ return (typeof r.pulse === 'number') ? r.pulse : null; });
   }else{
     var agg = {};
     recs.forEach(function(r){
@@ -657,10 +983,7 @@ function renderCharts(recs, range){
       agg[r.date].s += r.sys;
       agg[r.date].d += r.dia;
       agg[r.date].n += 1;
-      if(typeof r.pulse === 'number'){
-        agg[r.date].p += r.pulse;
-        agg[r.date].pn += 1;
-      }
+      if(typeof r.pulse === 'number'){ agg[r.date].p += r.pulse; agg[r.date].pn += 1; }
     });
     dateKeys.forEach(function(dt){
       var m = agg[dt];
@@ -670,10 +993,8 @@ function renderCharts(recs, range){
       pulseData.push(m.pn ? Math.round(m.p / m.pn) : null);
     });
   }
-
   $('chart1title').textContent = singleDay ? 'Замеры за день' : 'Средние по дням';
 
-  /* ширина скролл-контейнера */
   var scrollEl = $('chart1scroll');
   var boxEl = $('chart1box');
   var baseWidth = scrollEl ? scrollEl.clientWidth : 0;
@@ -690,68 +1011,31 @@ function renderCharts(recs, range){
       labels: labels,
       datasets: [
         {
-          label: 'Верхнее',
-          data: sysData,
-          borderColor: '#7f9dc4',
-          backgroundColor: 'rgba(127,157,196,.10)',
-          pointBackgroundColor: '#7f9dc4',
-          pointBorderColor: '#181c21',
-          pointBorderWidth: 1,
-          pointRadius: 2.5,
-          pointHoverRadius: 5,
-          borderWidth: 2,
-          tension: 0.32,
-          fill: false,
-          spanGaps: false
+          label: 'Верхнее', data: sysData,
+          borderColor: '#7f9dc4', backgroundColor: 'rgba(127,157,196,.10)',
+          pointBackgroundColor: '#7f9dc4', pointBorderColor: '#181c21', pointBorderWidth: 1,
+          pointRadius: 2.5, pointHoverRadius: 5, borderWidth: 2, tension: 0.32, fill: false, spanGaps: false
         },
         {
-          label: 'Нижнее',
-          data: diaData,
-          borderColor: '#89a894',
-          backgroundColor: 'rgba(137,168,148,.10)',
-          pointBackgroundColor: '#89a894',
-          pointBorderColor: '#181c21',
-          pointBorderWidth: 1,
-          pointRadius: 2.5,
-          pointHoverRadius: 5,
-          borderWidth: 2,
-          tension: 0.32,
-          fill: false,
-          spanGaps: false
+          label: 'Нижнее', data: diaData,
+          borderColor: '#89a894', backgroundColor: 'rgba(137,168,148,.10)',
+          pointBackgroundColor: '#89a894', pointBorderColor: '#181c21', pointBorderWidth: 1,
+          pointRadius: 2.5, pointHoverRadius: 5, borderWidth: 2, tension: 0.32, fill: false, spanGaps: false
         },
         {
-          label: 'Пульс',
-          data: pulseData,
-          borderColor: '#c08a63',
-          backgroundColor: 'rgba(192,138,99,.10)',
-          pointBackgroundColor: '#c08a63',
-          pointBorderColor: '#181c21',
-          pointBorderWidth: 1,
-          pointRadius: 2.5,
-          pointHoverRadius: 5,
-          borderWidth: 1.7,
-          borderDash: [5, 3],
-          tension: 0.32,
-          fill: false,
-          spanGaps: false
+          label: 'Пульс', data: pulseData,
+          borderColor: '#c08a63', backgroundColor: 'rgba(192,138,99,.10)',
+          pointBackgroundColor: '#c08a63', pointBorderColor: '#181c21', pointBorderWidth: 1,
+          pointRadius: 2.5, pointHoverRadius: 5, borderWidth: 1.7, borderDash: [5, 3],
+          tension: 0.32, fill: false, spanGaps: false
         }
       ]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: {
-          labels: {
-            color: '#a5aeba',
-            usePointStyle: true,
-            pointStyle: 'circle',
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 14
-          }
-        },
+        legend: { labels: { color: '#a5aeba', usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 14 } },
         tooltip: tooltipStyle()
       },
       scales: {
@@ -761,10 +1045,8 @@ function renderCharts(recs, range){
           ticks: { color: '#7d8694', maxRotation: 0, autoSkip: true, maxTicksLimit: 14 }
         },
         y: {
-          suggestedMin: 50,
-          suggestedMax: 160,
-          grid: { color: 'rgba(255,255,255,.05)' },
-          border: { display: false },
+          suggestedMin: 50, suggestedMax: 160,
+          grid: { color: 'rgba(255,255,255,.05)' }, border: { display: false },
           ticks: { color: '#7d8694', stepSize: 20 }
         }
       }
@@ -789,50 +1071,15 @@ function renderCharts(recs, range){
     type: 'scatter',
     data: {
       datasets: [
-        {
-          label: 'Верхнее',
-          data: sysPts,
-          backgroundColor: '#7f9dc4',
-          borderColor: '#181c21',
-          borderWidth: 1,
-          pointRadius: 3.5,
-          pointHoverRadius: 6
-        },
-        {
-          label: 'Нижнее',
-          data: diaPts,
-          backgroundColor: '#89a894',
-          borderColor: '#181c21',
-          borderWidth: 1,
-          pointRadius: 3.5,
-          pointHoverRadius: 6
-        },
-        {
-          label: 'Пульс',
-          data: pulsePts,
-          backgroundColor: '#c08a63',
-          borderColor: '#181c21',
-          borderWidth: 1,
-          pointRadius: 3.5,
-          pointHoverRadius: 6,
-          pointStyle: 'rectRot'
-        }
+        { label: 'Верхнее', data: sysPts, backgroundColor: '#7f9dc4', borderColor: '#181c21', borderWidth: 1, pointRadius: 3.5, pointHoverRadius: 6 },
+        { label: 'Нижнее', data: diaPts, backgroundColor: '#89a894', borderColor: '#181c21', borderWidth: 1, pointRadius: 3.5, pointHoverRadius: 6 },
+        { label: 'Пульс', data: pulsePts, backgroundColor: '#c08a63', borderColor: '#181c21', borderWidth: 1, pointRadius: 3.5, pointHoverRadius: 6, pointStyle: 'rectRot' }
       ]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       plugins: {
-        legend: {
-          labels: {
-            color: '#a5aeba',
-            usePointStyle: true,
-            pointStyle: 'circle',
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 14
-          }
-        },
+        legend: { labels: { color: '#a5aeba', usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 14 } },
         tooltip: Object.assign(tooltipStyle(), {
           callbacks: {
             label: function(ctx){
@@ -844,29 +1091,19 @@ function renderCharts(recs, range){
       },
       scales: {
         x: {
-          type: 'linear',
-          min: 0,
-          max: 24,
-          grid: { color: 'rgba(255,255,255,.05)' },
-          border: { color: 'rgba(255,255,255,.08)' },
-          ticks: {
-            color: '#7d8694',
-            stepSize: 3,
-            callback: function(v){ return pad(v) + ':00'; }
-          }
+          type: 'linear', min: 0, max: 24,
+          grid: { color: 'rgba(255,255,255,.05)' }, border: { color: 'rgba(255,255,255,.08)' },
+          ticks: { color: '#7d8694', stepSize: 3, callback: function(v){ return pad(v) + ':00'; } }
         },
         y: {
-          suggestedMin: 50,
-          suggestedMax: 160,
-          grid: { color: 'rgba(255,255,255,.05)' },
-          border: { display: false },
+          suggestedMin: 50, suggestedMax: 160,
+          grid: { color: 'rgba(255,255,255,.05)' }, border: { display: false },
           ticks: { color: '#7d8694', stepSize: 20 }
         }
       }
     }
   });
 
-  /* прокрутить к правому краю (свежие данные) */
   requestAnimationFrame(function(){
     requestAnimationFrame(function(){
       var sc = $('chart1scroll');
@@ -876,10 +1113,9 @@ function renderCharts(recs, range){
 }
 
 /* ==================== список замеров ==================== */
-function renderList(recs, ctx){
+function renderList(recs, norm){
   var box = $('list');
   $('listCount').textContent = recs.length ? String(recs.length) : '';
-
   if(!recs.length){
     box.innerHTML =
       '<div class="empty">' +
@@ -890,17 +1126,14 @@ function renderList(recs, ctx){
       '</div>';
     return;
   }
-
   var sorted = recs.slice().sort(function(a, b){
     if(a.date !== b.date) return a.date < b.date ? 1 : -1;
     if(a.time !== b.time) return a.time < b.time ? 1 : -1;
     return 0;
   });
-
   var visible = listExpanded ? sorted : sorted.slice(0, LIST_PREVIEW_LIMIT);
-
   var html = visible.map(function(r){
-    var st = classify(r, ctx);
+    var st = classify(r, norm);
     var pulseHtml = (typeof r.pulse === 'number')
       ? '<span class="pulse">пульс ' + r.pulse + '</span>'
       : '<span class="pulse" style="opacity:.55">пульс —</span>';
@@ -916,49 +1149,42 @@ function renderList(recs, ctx){
       '<span class="badge ' + st + '">' + statusLabel(st) + '</span>' +
     '</div>';
   }).join('');
-
   if(sorted.length > LIST_PREVIEW_LIMIT){
     html += '<button type="button" class="showmore" data-expand="1">' +
       (listExpanded ? ICON_CHEVRON_UP : ICON_CHEVRON_DOWN) +
-      '<span>' + (listExpanded
-        ? 'Свернуть'
-        : 'Показать все (еще ' + (sorted.length - LIST_PREVIEW_LIMIT) + ')') + '</span>' +
+      '<span>' + (listExpanded ? 'Свернуть' : 'Показать все (еще ' + (sorted.length - LIST_PREVIEW_LIMIT) + ')') + '</span>' +
     '</button>';
   }
-
   box.innerHTML = html;
 }
 
-/* обработчик кнопки "показать все" в списке */
 $('list').addEventListener('click', function(e){
   var btn = e.target.closest ? e.target.closest('[data-expand]') : null;
   if(!btn) return;
   listExpanded = !listExpanded;
   var all = loadRecords();
-  var ctx = getNormContext(all);
+  var norm = getPersonalNorm(profile);
   var range = rangeForFilter();
   var recs = all.filter(function(r){
     if(!range.from || !range.to) return true;
     return r.date >= range.from && r.date <= range.to;
   });
-  renderList(recs, ctx);
+  renderList(recs, norm);
 });
 
 /* ==================== основной рендер ==================== */
 function render(){
   var all = loadRecords();
-  var ctx = getNormContext(all);
+  var norm = getPersonalNorm(profile);
   var range = rangeForFilter();
-
   var recs = all.filter(function(r){
     if(!range.from || !range.to) return true;
     return r.date >= range.from && r.date <= range.to;
   });
-
   renderSummary(recs);
-  renderMode(ctx);
+  renderProfileBadge();
   renderCharts(recs, range);
-  renderList(recs, ctx);
+  renderList(recs, norm);
 }
 
 /* ==================== интерфейс фильтров ==================== */
@@ -972,10 +1198,15 @@ function syncFilterUI(){
   $('dayInput').value = (filter.mode === 'day' && filter.day) ? filter.day : '';
   $('fromInput').value = (filter.mode === 'range' && filter.from) ? filter.from : '';
   $('toInput').value = (filter.mode === 'range' && filter.to) ? filter.to : '';
-  refreshDayDisplay();
-  refreshFromDisplay();
-  refreshToDisplay();
+  if(refreshDayDisplay) refreshDayDisplay();
+  if(refreshFromDisplay) refreshFromDisplay();
+  if(refreshToDisplay) refreshToDisplay();
 }
+
+var refreshDayDisplay = setupDatePicker('dayPickWrap', 'dayInput', 'dayDisplay');
+var refreshFromDisplay = setupDatePicker('fromPickWrap', 'fromInput', 'fromDisplay');
+var refreshToDisplay = setupDatePicker('toPickWrap', 'toInput', 'toDisplay');
+birthdateRefresh = setupBirthdatePicker();
 
 var tabsList = document.querySelectorAll('.tab');
 for(var ti = 0; ti < tabsList.length; ti++){
@@ -1030,7 +1261,7 @@ function onRangeChange(){
 $('fromInput').addEventListener('change', onRangeChange);
 $('toInput').addEventListener('change', onRangeChange);
 
-/* ==================== настройки Chart.js по умолчанию ==================== */
+/* ==================== настройки Chart.js ==================== */
 if(chartsOk){
   Chart.defaults.color = '#8b95a5';
   Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
@@ -1040,6 +1271,9 @@ if(chartsOk){
 /* ==================== старт ==================== */
 syncFilterUI();
 render();
+if(profileFirstTime){
+  openProfileModal(true);
+}
 
 })();
 </script>
